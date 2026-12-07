@@ -1,6 +1,6 @@
 # Velo core
 
-[![ci](https://github.com/daniel6yi8-gif/velo-core/actions/workflows/ci.yml/badge.svg)](https://github.com/daniel6yi8-gif/velo-core/actions/workflows/ci.yml)
+[![ci](https://github.com/VELOxyz/velo-core/actions/workflows/ci.yml/badge.svg)](https://github.com/VELOxyz/velo-core/actions/workflows/ci.yml)
 ![network: Stellar testnet](https://img.shields.io/badge/network-Stellar%20testnet-blue)
 ![license: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -18,9 +18,9 @@ Velo is split into three repos:
 
 | Repo | What |
 |---|---|
-| [velo-core](https://github.com/daniel6yi8-gif/velo-core) | API (NestJS), Horizon reconciler (Rust), Postgres schema |
-| [velo-dashboard](https://github.com/daniel6yi8-gif/velo-dashboard) | Merchant dashboard + hosted checkout (`/pay/:id`), Next.js |
-| [velo-sdk](https://github.com/daniel6yi8-gif/velo-sdk) | `@velo/pay`: create invoices, verify webhooks |
+| [velo-core](https://github.com/VELOxyz/velo-core) | API (NestJS), Horizon reconciler (Rust), Postgres schema |
+| [velo-dashboard](https://github.com/VELOxyz/velo-dashboard) | Merchant dashboard + hosted checkout (`/pay/:id`), Next.js |
+| [velo-sdk](https://github.com/VELOxyz/velo-sdk) | `@velo/pay`: create invoices, verify webhooks |
 
 ## How a payment flows
 
@@ -48,7 +48,7 @@ Each invoice gets a unique numeric `ref` (a global Postgres sequence, so no race
 
 ## Run it locally (testnet)
 
-The dashboard and checkout live in [velo-dashboard](https://github.com/daniel6yi8-gif/velo-dashboard); point its `NEXT_PUBLIC_API_URL` at this API.
+The dashboard and checkout live in [velo-dashboard](https://github.com/VELOxyz/velo-dashboard); point its `NEXT_PUBLIC_API_URL` at this API.
 
 Needs Node 22+, Rust stable, Postgres 15+ (`docker compose up -d` gives you one), and the `stellar` CLI.
 
@@ -106,7 +106,7 @@ Dashboard calls use an httpOnly `velo_session` cookie. Server-to-server calls us
 | `POST/GET /webhooks` · `GET /webhooks/:id/deliveries` · `POST /webhooks/deliveries/:id/retry` | the secret is shown once and stored encrypted (AES-256-GCM) |
 | `GET /settlements` | unsettled balance and payout history |
 
-Webhooks are signed with `x-velo-signature: t=<unix>,v1=<hmac-sha256("t.body")>`. Verify them with [`@velo/pay`](https://github.com/daniel6yi8-gif/velo-sdk):
+Webhooks are signed with `x-velo-signature: t=<unix>,v1=<hmac-sha256("t.body")>`. Verify them with [`@velo/pay`](https://github.com/VELOxyz/velo-sdk):
 
 ```ts
 import { VeloClient } from '@velo/pay';
@@ -137,8 +137,8 @@ The founders' bible asked for more than this. These were cut on purpose:
 |---|---|
 | Classic USDC checkout, reconciler, webhooks, settlement | ✅ live on testnet |
 | `velo-pay` Soroban contract | ✅ deployed on testnet |
-| Non-custodial checkout through `velo-pay` (reconciler reads contract events, checkout calls the contract) | 🚧 [open issues](https://github.com/daniel6yi8-gif/velo-core/issues?q=is%3Aissue+is%3Aopen+label%3Asoroban) |
-| Partial payments, idempotent invoice creation, OpenAPI spec, metrics | 📋 [open issues](https://github.com/daniel6yi8-gif/velo-core/issues) |
+| Non-custodial checkout through `velo-pay` (reconciler reads contract events, checkout calls the contract) | 🚧 [open issues](https://github.com/VELOxyz/velo-core/issues?q=is%3Aissue+is%3Aopen+label%3Asoroban) |
+| Partial payments, idempotent invoice creation, OpenAPI spec, metrics | 📋 [open issues](https://github.com/VELOxyz/velo-core/issues) |
 | Contract audit, sanctions screening, mainnet | later |
 
 ## Before mainnet
