@@ -1,8 +1,18 @@
 # Velo core
 
-Accept USDC on Stellar. A merchant creates an invoice, the payer scans a QR code (or uses Freighter), and the invoice flips to **Paid** a few seconds later. Velo then pays the merchant's net balance out daily.
+[![ci](https://github.com/daniel6yi8-gif/velo-core/actions/workflows/ci.yml/badge.svg)](https://github.com/daniel6yi8-gif/velo-core/actions/workflows/ci.yml)
+![network: Stellar testnet](https://img.shields.io/badge/network-Stellar%20testnet-blue)
+![license: MIT](https://img.shields.io/badge/license-MIT-green)
 
-> Status: **testnet only.** The full flow below has been run end to end against Stellar testnet. It is not ready for real money: see [Before mainnet](#before-mainnet).
+USDC invoicing and checkout on Stellar. A merchant creates an invoice, the payer scans a QR code or pays with Freighter, and the invoice flips to **Paid** about five seconds later.
+
+**Why Stellar:** ~5 s finality and sub-cent fees make per-invoice USDC payments practical; `MEMO_ID` and muxed accounts identify invoices without a new address per payment; and a Soroban contract ([`contracts/velo-pay`](contracts/velo-pay)) splits each payment between merchant and fee atomically, so merchant funds never have to pass through Velo (contract live on testnet; checkout integration in progress).
+
+**Proof it runs (testnet):**
+- Classic flow end to end: invoice → SEP-7/Freighter payment → reconciler match → checkout flips to Paid → signed webhook → daily settlement.
+- Soroban flow: [`velo-pay` contract](https://stellar.expert/explorer/testnet/contract/CDZ4HUMS3PW7CDPXB5QELHFCYJPBKBAM6ZCUJQCIRI3IYAZHOYBLKZMK), [first split payment](https://stellar.expert/explorer/testnet/tx/feb033bf86102e4af9bba7340aced19692369902cb4b66bc4e17528c19967e1e) (merchant +12.50, fee +0.3125, one transaction).
+
+> Status: **testnet only.** Not ready for real money: see [Before mainnet](#before-mainnet). Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](#roadmap).
 
 Velo is split into three repos:
 
@@ -120,6 +130,16 @@ The founders' bible asked for more than this. These were cut on purpose:
 - **Soroban Treasury and Compliance contracts.** Payments land in a classic account, so a contract can't move those funds without the account's own signature, and Stellar's native multisig already provides threshold signing. The proposed `is_allowed` (allow-list AND not blocked) would reject every first-time payer. Publishing who you flagged on-chain is a liability, not a moat.
 - **Redis.** Postgres `LISTEN/NOTIFY` (transactional, sent on commit) and an outbox table replace pub/sub and Streams.
 - **KMS, Terraform, OpenTelemetry, Sentry, Postmark, docs site, widget script, refresh-token rotation, RLS.** Tenant isolation is enforced by `merchant_id` in every query instead.
+
+## Roadmap
+
+| Milestone | Status |
+|---|---|
+| Classic USDC checkout, reconciler, webhooks, settlement | ✅ live on testnet |
+| `velo-pay` Soroban contract | ✅ deployed on testnet |
+| Non-custodial checkout through `velo-pay` (reconciler reads contract events, checkout calls the contract) | 🚧 [open issues](https://github.com/daniel6yi8-gif/velo-core/issues?q=is%3Aissue+is%3Aopen+label%3Asoroban) |
+| Partial payments, idempotent invoice creation, OpenAPI spec, metrics | 📋 [open issues](https://github.com/daniel6yi8-gif/velo-core/issues) |
+| Contract audit, sanctions screening, mainnet | later |
 
 ## Before mainnet
 
