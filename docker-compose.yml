@@ -1,0 +1,8 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: velo_dev, POSTGRES_USER: velo, POSTGRES_PASSWORD: velo }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "velo"], interval: 5s }
+volumes: { pgdata: {} }

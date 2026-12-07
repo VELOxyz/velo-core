@@ -1,0 +1,7 @@
+.env
+node_modules/
+dist/
+.next/
+target/
+*.log
+.DS_Store
