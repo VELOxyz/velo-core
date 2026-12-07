@@ -32,6 +32,7 @@ payer wallet ──USDC + MEMO_ID──▶ treasury account (Stellar)
 | `db/migrations` | Schema. Money is `NUMERIC(18,7)` everywhere. | PostgreSQL |
 | `backend` | Auth, API keys, invoices, checkout API, SSE, webhooks, settlement | NestJS 11, pg, stellar-sdk |
 | `reconciler` | Horizon payment stream → invoice matching | Rust, tokio, sqlx |
+| `contracts/velo-pay` | Non-custodial payment: payer → merchant + fee in one atomic call | Rust, soroban-sdk 30 |
 
 Each invoice gets a unique numeric `ref` (a global Postgres sequence, so no race). Payers send to the treasury with `MEMO_ID = ref`. The reconciler also accepts muxed (`M...`) destinations, using Horizon's `to_muxed_id`.
 
@@ -56,6 +57,30 @@ stellar tx new payment --source velo-issuer --destination velo-payer --asset USD
 ```
 
 Then set `TREASURY_PUBLIC_KEY`, `TREASURY_SECRET` and `USDC_ASSET_ISSUER` in `.env`. Run one settlement pass with `cd backend && npm run settle`.
+
+## Non-custodial payments: `contracts/velo-pay` (testnet, not wired in yet)
+
+The classic flow above is custodial: money sits in Velo's treasury until settlement. `velo-pay` removes that. One contract call moves `amount` from the payer straight to the merchant and `fee` to Velo's fee address, both or neither, and emits `("paid", invoice_ref, merchant) → {payer, amount, fee}`.
+
+- **Stores no invoices.** The payer's wallet shows exactly who gets what; the reconciler checks every event against the invoice. On-chain invoice state would let anyone burn an invoice ref with a dust payment.
+- **Immutable.** No admin, no upgrade path. `config()` returns `(token, fee_to)` so anyone can check where fees go.
+- **Trade-off:** payers must call a contract (Freighter, SEP-7 `tx` links). Exchange withdrawals can't, so the classic MEMO_ID path stays as the fallback.
+
+| Testnet | |
+|---|---|
+| `velo-pay` | `CDZ4HUMS3PW7CDPXB5QELHFCYJPBKBAM6ZCUJQCIRI3IYAZHOYBLKZMK` |
+| Test USDC (SAC) | `CD2QTFLVNTLPVEYWGFOD6YPWIKQGGXYTSWB7OC3DMBHW6IHAATOC62JW` |
+| Verified | [pay 12.50 + 0.3125 fee](https://stellar.expert/explorer/testnet/contract/CDZ4HUMS3PW7CDPXB5QELHFCYJPBKBAM6ZCUJQCIRI3IYAZHOYBLKZMK): merchant +12.50, fee address +0.3125, payer −12.8125; a payment to an account without a USDC trustline reverts and moves nothing. |
+
+```bash
+cd contracts/velo-pay
+cargo test                      # 7 tests: split, auth on exact terms, bad amounts, atomic revert
+stellar contract build          # needs stellar-cli v30+
+stellar contract deploy --wasm target/wasm32v1-none/release/velo_pay.wasm --source <key> --network testnet \
+  -- --token <USDC SAC id> --fee_to <fee G-address>
+```
+
+Needs an audit before mainnet.
 
 ## API
 

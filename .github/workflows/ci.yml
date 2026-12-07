@@ -22,3 +22,12 @@ jobs:
         with: { components: "clippy, rustfmt" }
       - run: cargo fmt --check && cargo clippy -- -D warnings && cargo test
         working-directory: reconciler
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "clippy, rustfmt" }
+      # shortcut: tests run natively; the wasm build needs stellar-cli v30+, not installed in CI yet
+      - run: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+        working-directory: contracts/velo-pay
